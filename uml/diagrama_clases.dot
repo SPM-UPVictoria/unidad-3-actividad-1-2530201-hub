@@ -1,0 +1,40 @@
+digraph AstreaUML {
+    graph [rankdir=BT, fontname="Helvetica", splines=ortho, nodesep=0.7, ranksep=0.9, bgcolor="white"];
+    node [shape=record, fontname="Helvetica", fontsize=10, margin=0.08];
+    edge [fontname="Helvetica", fontsize=9];
+
+    /* ---------- Excepciones ---------- */
+    AstreaException [label="{«exception»\nAstreaException|+ AstreaException(message: String)\l+ AstreaException(message: String, cause: Throwable)\l}"];
+    CombustibleInsuficienteException [label="{«exception»\nCombustibleInsuficienteException|+ CombustibleInsuficienteException(message: String)\l}"];
+    EscudoCriticoException [label="{«exception»\nEscudoCriticoException|+ EscudoCriticoException(message: String)\l}"];
+    FallaSistemasException [label="{«exception»\nFallaSistemasException|+ FallaSistemasException(message: String)\l}"];
+
+    CombustibleInsuficienteException -> AstreaException [arrowhead=empty];
+    EscudoCriticoException -> AstreaException [arrowhead=empty];
+    FallaSistemasException -> AstreaException [arrowhead=empty];
+
+    /* ---------- Interfaces ---------- */
+    Propulsable [label="{«interface»\nPropulsable|+ activarHiperviaje(factorWarp: double): void\l    throws FallaSistemasException,\l           CombustibleInsuficienteException\l}"];
+    Defendible [label="{«interface»\nDefendible|+ recibirImpacto(potenciaDano: double): void\l    throws EscudoCriticoException\l}"];
+
+    /* ---------- Clase abstracta ---------- */
+    NaveEspacial [label="{«abstract»\nNaveEspacial|# matricula: String\l# modelo: String\l# combustible: double\l# capacidadCombustible: double\l|+ NaveEspacial(matricula, modelo, combustibleInicial, capacidadCombustible)\l    throws AstreaException\l+ repostarCombustible(cantidad: double): void throws AstreaException\l+ getMatricula(): String\l+ getModelo(): String\l+ getCombustible(): double\l+ getCapacidadCombustible(): double\l+ «abstract» viajar(distanciaAniosLuz: double): void\l    throws CombustibleInsuficienteException, AstreaException\l}"];
+
+    /* ---------- Clases concretas ---------- */
+    NaveCarga [label="{NaveCarga|- cargaActual: double\l- cargaMaxima: double\l|+ NaveCarga(matricula, modelo, combustibleInicial,\l    capacidadCombustible, cargaActual, cargaMaxima)\l    throws AstreaException\l+ viajar(distanciaAniosLuz: double): void\l+ estaSobrecargada(): boolean\l+ getCargaActual(): double\l+ getCargaMaxima(): double\l}"];
+
+    NaveExploracion [label="{NaveExploracion|- integridadEscudo: double\l- hiperviajeListo: boolean\l|+ NaveExploracion(matricula, modelo, combustibleInicial,\l    capacidadCombustible) throws AstreaException\l+ viajar(distanciaAniosLuz: double): void\l+ activarHiperviaje(factorWarp: double): void\l    throws FallaSistemasException, CombustibleInsuficienteException\l+ recibirImpacto(potenciaDano: double): void throws EscudoCriticoException\l+ getIntegridadEscudo(): double\l+ isHiperviajeListo(): boolean\l}"];
+
+    /* ---------- Relaciones estructurales ---------- */
+    NaveCarga -> NaveEspacial [arrowhead=empty];
+    NaveExploracion -> NaveEspacial [arrowhead=empty];
+    NaveExploracion -> Propulsable [arrowhead=empty, style=dashed];
+    NaveExploracion -> Defendible [arrowhead=empty, style=dashed];
+
+    /* Dependencias de lanzamiento de excepciones (uso) */
+    NaveEspacial -> AstreaException [style=dotted, arrowhead=vee, xlabel="«throws»", constraint=false];
+    NaveCarga -> CombustibleInsuficienteException [style=dotted, arrowhead=vee, xlabel="«throws»", constraint=false];
+    NaveExploracion -> CombustibleInsuficienteException [style=dotted, arrowhead=vee, xlabel="«throws»", constraint=false];
+    NaveExploracion -> FallaSistemasException [style=dotted, arrowhead=vee, xlabel="«throws»", constraint=false];
+    NaveExploracion -> EscudoCriticoException [style=dotted, arrowhead=vee, xlabel="«throws»", constraint=false];
+}
